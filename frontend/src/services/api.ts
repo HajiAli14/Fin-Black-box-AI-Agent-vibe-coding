@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+// Use environment variable for API URL in production (Vercel), fallback to relative path for local dev
+const apiBaseURL = import.meta.env.VITE_API_URL || '/api';
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: apiBaseURL,
   headers: {
     'Content-Type': 'application/json',
   },

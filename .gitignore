@@ -2,6 +2,8 @@
 .env
 .env.local
 .env.*.local
+# Keep .env.example tracked (it's a template, not secrets)
+!.env.example
 
 # Dependencies
 node_modules/
@@ -22,3 +24,8 @@ out/
 *.log
 .DS_Store
 Thumbs.db
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3

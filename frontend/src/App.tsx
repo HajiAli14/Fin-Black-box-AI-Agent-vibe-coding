@@ -85,8 +85,21 @@ export default function App() {
       return;
     }
     const token = localStorage.getItem('finblackbox_token') || '';
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(`${protocol}//${window.location.host}/ws/transactions?token=${token}`);
+    
+    // Use environment variable for WebSocket URL in production, construct from location for local dev
+    const wsBaseURL = import.meta.env.VITE_WS_URL;
+    let wsUrl: string;
+    
+    if (wsBaseURL) {
+      // Production: use explicit WebSocket URL
+      wsUrl = `${wsBaseURL}/ws/transactions?token=${token}`;
+    } else {
+      // Local dev: construct from window.location
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      wsUrl = `${protocol}//${window.location.host}/ws/transactions?token=${token}`;
+    }
+    
+    const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
     ws.onmessage = (event) => {

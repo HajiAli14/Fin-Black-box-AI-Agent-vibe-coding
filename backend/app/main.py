@@ -1,4 +1,5 @@
 """FINBLACKBOX AI FastAPI application entrypoint."""
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +10,10 @@ from app.core.database import Base, SessionLocal, engine
 from app.services.seed_service import seed_demo_data
 
 settings = get_settings()
+
+# Validate production config if not in dev mode
+if os.getenv("ENVIRONMENT", "development") == "production":
+    settings.validate_production_config()
 
 
 @asynccontextmanager

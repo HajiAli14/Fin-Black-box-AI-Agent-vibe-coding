@@ -1,4 +1,5 @@
 """Application configuration loaded from environment variables."""
+import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import List
@@ -40,6 +41,27 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> List[str]:
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+
+    def validate_production_config(self):
+        """Validate critical security settings in production."""
+        errors = []
+        
+        # Check JWT secret is changed from default
+        if self.JWT_SECRET_KEY == "change-this-secret-key-in-production":
+            errors.append("❌ JWT_SECRET_KEY is still set to default value. Generate a secure secret key!")
+        
+        # Warn if no database URL and not using fallback
+        if not self.DATABASE_URL and not self.USE_SQLITE_FALLBACK:
+            errors.append("❌ DATABASE_URL is empty and USE_SQLITE_FALLBACK is false.")
+        
+        if errors:
+            print("\n" + "="*60, file=sys.stderr)
+            print("⚠️  SECURITY CONFIGURATION ERRORS", file=sys.stderr)
+            print("="*60, file=sys.stderr)
+            for error in errors:
+                print(error, file=sys.stderr)
+            print("="*60 + "\n", file=sys.stderr)
+            sys.exit(1)
 
 
 @lru_cache
